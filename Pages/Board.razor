@@ -1,12 +1,14 @@
 @using ConnectFour
+@implements IDisposable
 @inject GameState State
+@using System.Drawing
 
 <HeadContent>
     <style>
         :root {
-            --board-bg: yellow;  /** the color of the board **/
-            --player1: red;      /** Player 1's piece color **/
-            --player2: blue;     /** Player 2's piece color **/
+            --board-bg: @State.BoardColor;
+            --player1: @State.Player1Color;
+            --player2: @State.Player2Color;
         }
     </style>
 </HeadContent>
@@ -36,6 +38,41 @@
         <span class="@pieces[i]"></span>
       }
    </div>
+</div>
+<div class ="color-picker">
+    <div>
+        <label>Player 1 Color</label>
+        <select @onchange="e => UpdatePlayerColor(1, e.Value?.ToString())"
+                value="@State.Player1Color">
+            @foreach (var color in Colors)
+            {
+                <option value="@color">@color</option>
+            }
+        </select>
+    </div>
+
+    <div>
+        <label>Player 2 Color</label>
+        <select @onchange="e => UpdatePlayerColor(2, e.Value?.ToString())"
+                value="@State.Player2Color">
+            @foreach (var color in Colors)
+            {
+                <option value="@color">@color</option>
+            }
+        </select>
+    </div>
+
+    <div>
+        <label>Board Color</label>
+        <select @onchange="e => UpdateBoardColor(e.Value?.ToString())"
+                value="@State.BoardColor">
+            @foreach (var color in Colors)
+            {
+                <option value="@color">@color</option>
+            }
+        </select>
+    </div>
+
 </div>
 
 @code {
@@ -76,9 +113,33 @@
         pieces = new string[42];
     }   
 
+    private readonly string[] Colors =
+    {
+        "red", "blue", "green", "purple", "orange", "black", "yellow", "pink"
+    };
+
+    private void UpdatePlayerColor(int player, string? color)
+    {
+        if (string.IsNullOrWhiteSpace(color))
+            return;
+
+        State.SetPlayerColor(player, color);
+    }
+
+    private void UpdateBoardColor(string? color)
+    {
+        if (string.IsNullOrWhiteSpace(color))
+            return;
+
+        State.SetBoardColor(color);
+    }
     
     protected override void OnInitialized()
     {
         State.ResetBoard();
+    }
+    public void Dispose()
+    {
+        State.OnChange -= StateHasChanged;
     }
 }

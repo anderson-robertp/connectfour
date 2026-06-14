@@ -2,11 +2,42 @@ namespace ConnectFour;
 
 public class GameState
 {
+    public string Player1Color { get; set; } = "red";
+    public string Player2Color { get; set; } = "blue";
 
+    public event Action? OnChange;
+
+    public void SetPlayerColor(int player, string color)
+    {
+        if (player == 1)
+            Player1Color = color;
+        else
+            Player2Color = color;
+
+        OnChange?.Invoke();
+    }
+    public string BoardColor { get; set; } = "yellow";
+    public void SetBoardColor(string color)
+    {
+        BoardColor = color;
+        OnChange?.Invoke();
+    }
+    private readonly string[] Colors =
+    {
+        "red",
+        "blue",
+        "green",
+        "purple",
+        "orange",
+        "black",
+        "yellow",
+        "pink"
+    };
 	static GameState()
 	{
 		CalculateWinningPlaces();
 	}
+
 
 	/// <summary>
 	/// Indicate whether a player has won, the game is a tie, or game in ongoing
